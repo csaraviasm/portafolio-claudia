@@ -2,52 +2,51 @@
 @import 'tw-animate-css';
 
 /*
- * Tokens de diseño del portafolio.
+ * Sistema visual del portafolio.
  *
- * Estos valores vienen del sitio actual (style.css) y son la fuente de verdad
- * de color y tipografía. Los componentes de shadcn/ui los consumen
- * automáticamente, así que cualquier componente que instales sale con la
- * identidad correcta sin tener que retocarlo.
+ * Registro oscuro, tipografía de escala amplia y mucho espacio negativo.
+ * El azul y el coral de la identidad se usan como acentos puntuales, no como
+ * color de fondo: en un entorno oscuro ganan fuerza precisamente por ser raros.
  *
- * Para cambiar la paleta del sitio entero: edita solo este bloque.
+ * Para cambiar la paleta del sitio entero, se edita solo este bloque.
  */
 
 :root {
-  --radius: 0.75rem;
+  --radius: 0.875rem;
 
   /* Superficies */
-  --background: hsl(60 11% 96%); /* #f7f7f5 — fondo general */
-  --foreground: hsl(240 6% 10%); /* #17171a — texto principal */
-  --card: hsl(0 0% 100%); /* #ffffff — tarjetas */
-  --card-foreground: hsl(240 6% 10%);
-  --popover: hsl(0 0% 100%);
-  --popover-foreground: hsl(240 6% 10%);
+  --background: hsl(240 6% 4%); /* casi negro, con una pizca de azul */
+  --foreground: hsl(0 0% 98%);
+  --card: hsl(240 5% 8%);
+  --card-foreground: hsl(0 0% 98%);
+  --popover: hsl(240 5% 8%);
+  --popover-foreground: hsl(0 0% 98%);
 
-  /* Azul primario — botones y enlaces activos */
-  --primary: hsl(230 89% 54%); /* #2347f2 */
+  /* Azul de identidad — enlaces y acciones principales */
+  --primary: hsl(230 89% 60%);
   --primary-foreground: hsl(0 0% 100%);
 
-  /* Coral — acentos y etiquetas superiores */
-  --accent: hsl(8 78% 63%); /* #ea6a55 */
-  --accent-foreground: hsl(0 0% 100%);
+  /* Coral de identidad — etiquetas superiores y detalles */
+  --accent: hsl(8 78% 63%);
+  --accent-foreground: hsl(240 6% 4%);
 
   /* Neutros */
-  --secondary: hsl(60 9% 92%);
-  --secondary-foreground: hsl(240 6% 10%);
-  --muted: hsl(60 9% 92%);
-  --muted-foreground: hsl(240 4% 44%); /* #6b6b74 — texto secundario */
+  --secondary: hsl(240 5% 12%);
+  --secondary-foreground: hsl(0 0% 98%);
+  --muted: hsl(240 5% 12%);
+  --muted-foreground: hsl(240 5% 64%);
 
-  --destructive: hsl(0 72% 51%);
+  --destructive: hsl(0 72% 58%);
   --destructive-foreground: hsl(0 0% 100%);
 
-  --border: hsl(60 9% 89%); /* #e5e5e0 */
-  --input: hsl(60 9% 89%);
-  --ring: hsl(230 89% 54%);
+  --border: hsl(240 5% 16%);
+  --input: hsl(240 5% 16%);
+  --ring: hsl(230 89% 60%);
 }
 
 /*
  * Puente entre los tokens y las utilidades de Tailwind.
- * Permite escribir `bg-background`, `text-muted-foreground`, `border-border`, etc.
+ * Permite escribir `bg-background`, `text-muted-foreground`, `border-border`.
  */
 @theme inline {
   --color-background: var(--background);
@@ -75,10 +74,10 @@
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
+  --radius-xl: calc(var(--radius) + 6px);
 
-  /* Ancho máximo del contenido — equivale a --maxw del sitio actual */
-  --spacing-content: 67.5rem; /* 1080px */
+  /* Ancho máximo del contenido */
+  --spacing-content: 75rem; /* 1200px */
 }
 
 @layer base {
@@ -86,19 +85,78 @@
     @apply border-border outline-ring/50;
   }
 
+  html {
+    scroll-behavior: smooth;
+  }
+
   body {
     @apply bg-background text-foreground font-sans antialiased;
   }
+
+  /* Respeta a quien prefiera menos movimiento en el sistema. */
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
 }
 
-/*
- * Estilos del texto que se escribe en el editor enriquecido del panel
- * (contenido de proyectos y biografía). Da formato automático a párrafos,
- * títulos, listas y enlaces sin tener que pensar en clases.
- */
 @layer components {
+  /*
+   * Escala tipográfica.
+   *
+   * Los títulos crecen con el ancho de la ventana mediante clamp(), de forma
+   * que el salto entre móvil y escritorio es continuo y no hay que definir un
+   * tamaño por cada punto de corte.
+   */
+  .display-xl {
+    font-size: clamp(3.5rem, 13vw, 11rem);
+    line-height: 0.88;
+    letter-spacing: -0.04em;
+    font-weight: 800;
+  }
+
+  .display-lg {
+    font-size: clamp(2.5rem, 7vw, 5.5rem);
+    line-height: 0.95;
+    letter-spacing: -0.03em;
+    font-weight: 800;
+  }
+
+  .display-md {
+    font-size: clamp(1.75rem, 4vw, 3rem);
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    font-weight: 700;
+  }
+
+  /* Etiqueta superior de sección */
+  .eyebrow {
+    @apply text-accent text-xs font-semibold tracking-[0.2em] uppercase;
+  }
+
+  /* Chip con borde, para etiquetas y categorías */
+  .chip {
+    @apply border-border text-muted-foreground inline-flex items-center rounded-full border px-4 py-1.5 text-sm transition-colors;
+  }
+
+  .chip-activo {
+    @apply border-primary/50 text-foreground;
+  }
+
+  /*
+   * Estilos del texto escrito en el editor enriquecido del panel.
+   * Da formato automático sin tener que pensar en clases.
+   */
   .prose-portafolio :is(h2) {
-    @apply mt-10 mb-3 text-2xl font-extrabold tracking-tight first:mt-0;
+    @apply mt-12 mb-4 text-2xl font-bold tracking-tight first:mt-0;
   }
 
   .prose-portafolio :is(h3) {
@@ -106,11 +164,11 @@
   }
 
   .prose-portafolio :is(p) {
-    @apply mb-4 leading-relaxed;
+    @apply mb-5 leading-relaxed;
   }
 
   .prose-portafolio :is(ul, ol) {
-    @apply mb-4 ml-5 space-y-1.5;
+    @apply mb-5 ml-5 space-y-2;
   }
 
   .prose-portafolio :is(ul) {
@@ -122,18 +180,18 @@
   }
 
   .prose-portafolio :is(a) {
-    @apply text-primary underline underline-offset-2;
+    @apply text-primary underline underline-offset-4;
   }
 
   .prose-portafolio :is(strong) {
-    @apply font-semibold;
+    @apply text-foreground font-semibold;
   }
 
   .prose-portafolio :is(blockquote) {
-    @apply border-accent text-muted-foreground my-6 border-l-2 pl-4 italic;
+    @apply border-accent text-muted-foreground my-8 border-l-2 pl-5 italic;
   }
 
   .prose-portafolio :is(img) {
-    @apply my-6 rounded-xl;
+    @apply my-8 rounded-xl;
   }
 }

@@ -3,6 +3,8 @@ import { getPayload } from 'payload'
 import { RichText } from '@payloadcms/richtext-lexical/react'
 import config from '@/payload.config'
 import { obtenerLocale } from '@/lib/locale'
+import { Reveal } from '@/components/Reveal'
+import { SeccionDividida } from '@/components/SeccionDividida'
 
 const ETIQUETAS_CATEGORIA_SKILL: Record<string, { es: string; en: string }> = {
   herramientas: { es: 'Herramientas', en: 'Tools' },
@@ -11,7 +13,7 @@ const ETIQUETAS_CATEGORIA_SKILL: Record<string, { es: string; en: string }> = {
 }
 
 /**
- * Sobre mí: biografía, cifras, experiencia, formación y skills.
+ * Sobre mí: biografía, cifras de impacto, trayectoria, skills y formación.
  */
 export default async function SobreMiPage() {
   const locale = await obtenerLocale()
@@ -26,7 +28,6 @@ export default async function SobreMiPage() {
 
   const foto = typeof sobreMi?.foto === 'object' ? sobreMi.foto : null
 
-  // Agrupa las skills por categoría para mostrarlas en bloques.
   const skillsPorCategoria = skills.docs.reduce<Record<string, typeof skills.docs>>(
     (acc, skill) => {
       const cat = skill.categoria ?? 'herramientas'
@@ -37,153 +38,154 @@ export default async function SobreMiPage() {
   )
 
   return (
-    <div className="mx-auto max-w-(--spacing-content) space-y-16 px-6 py-12 lg:py-16">
-      {/* Biografía */}
-      <section className="grid gap-10 lg:grid-cols-[280px_1fr]">
-        {foto?.url && (
-          <div className="bg-secondary relative aspect-square overflow-hidden rounded-2xl">
-            <Image
-              src={foto.sizes?.card?.url ?? foto.url}
-              alt={foto.alt || ''}
-              fill
-              sizes="280px"
-              className="object-cover"
-            />
-          </div>
-        )}
+    <>
+      {/* ── Apertura ────────────────────────────────────────────────────── */}
+      <section className="mx-auto max-w-(--spacing-content) px-6 pt-36 pb-16 lg:pt-44">
+        <Reveal>
+          {sobreMi?.eyebrow && <span className="eyebrow mb-6 block">{sobreMi.eyebrow}</span>}
+          <h1 className="display-lg max-w-4xl text-balance">{sobreMi?.titulo}</h1>
+        </Reveal>
 
-        <div className="space-y-4">
-          {sobreMi?.eyebrow && (
-            <span className="text-accent text-xs font-semibold tracking-[0.18em] uppercase">
-              {sobreMi.eyebrow}
-            </span>
-          )}
-          <h1 className="text-3xl font-extrabold tracking-tight text-balance lg:text-4xl">
-            {sobreMi?.titulo}
-          </h1>
+        <div className="mt-16 grid gap-12 lg:grid-cols-[1fr_minmax(0,24rem)] lg:gap-20">
           {sobreMi?.biografia && (
-            <div className="prose-portafolio text-muted-foreground">
-              <RichText data={sobreMi.biografia} />
-            </div>
+            <Reveal retraso={150}>
+              <div className="prose-portafolio text-muted-foreground max-w-2xl text-lg">
+                <RichText data={sobreMi.biografia} />
+              </div>
+            </Reveal>
+          )}
+
+          {foto?.url && (
+            <Reveal retraso={250}>
+              <div className="bg-secondary relative aspect-[4/5] overflow-hidden rounded-2xl">
+                <Image
+                  src={foto.sizes?.card?.url ?? foto.url}
+                  alt={foto.alt || ''}
+                  fill
+                  sizes="(max-width: 1024px) 100vw, 24rem"
+                  className="object-cover"
+                />
+              </div>
+            </Reveal>
           )}
         </div>
       </section>
 
-      {/* Cifras destacadas */}
+      {/* ── Cifras de impacto ───────────────────────────────────────────── */}
       {sobreMi?.estadisticas && sobreMi.estadisticas.length > 0 && (
-        <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {sobreMi.estadisticas.map((stat, i) => (
-            <div key={stat.id ?? i} className="border-border bg-card rounded-2xl border p-6">
-              <div className="text-primary text-3xl font-extrabold">{stat.valor}</div>
-              <div className="text-muted-foreground mt-2 text-sm leading-snug">
-                {stat.etiqueta}
-              </div>
-            </div>
-          ))}
-        </section>
-      )}
-
-      {/* Experiencia */}
-      {experiencia.docs.length > 0 && (
-        <section className="space-y-6">
-          <h2 className="text-2xl font-extrabold tracking-tight">
-            {locale === 'es' ? 'Experiencia' : 'Experience'}
-          </h2>
-
-          <div className="space-y-4">
-            {experiencia.docs.map((puesto) => (
-              <div key={puesto.id} className="border-border bg-card rounded-2xl border p-6">
-                <div className="flex flex-wrap items-baseline justify-between gap-2">
-                  <div>
-                    <h3 className="text-base font-semibold">
-                      {puesto.icono && <span className="mr-2">{puesto.icono}</span>}
-                      {puesto.rol}
-                    </h3>
-                    <p className="text-primary text-sm font-medium">
-                      {puesto.empresa}
-                      {puesto.ubicacion && (
-                        <span className="text-muted-foreground"> · {puesto.ubicacion}</span>
-                      )}
-                    </p>
-                  </div>
-                  <span className="text-muted-foreground text-sm">{puesto.fechaTexto}</span>
+        <section className="border-border/60 border-y">
+          <div className="mx-auto grid max-w-(--spacing-content) grid-cols-2 lg:grid-cols-4">
+            {sobreMi.estadisticas.map((stat, i) => (
+              <Reveal
+                key={stat.id ?? i}
+                retraso={i * 100}
+                className="border-border/60 border-r border-b p-7 last:border-r-0 lg:border-b-0"
+              >
+                <div className="display-md text-primary">{stat.valor}</div>
+                <div className="text-muted-foreground mt-3 text-sm leading-snug text-pretty">
+                  {stat.etiqueta}
                 </div>
-
-                <p className="text-muted-foreground mt-3 text-sm leading-relaxed">
-                  {puesto.descripcion}
-                </p>
-
-                {puesto.logros && puesto.logros.length > 0 && (
-                  <ul className="text-muted-foreground mt-3 space-y-1.5 text-sm">
-                    {puesto.logros.map((logro, i) => (
-                      <li key={logro.id ?? i} className="flex gap-2">
-                        <span className="text-accent mt-1.5 block size-1 shrink-0 rounded-full bg-current" />
-                        {logro.texto}
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </div>
+              </Reveal>
             ))}
           </div>
         </section>
       )}
 
-      {/* Skills */}
-      {skills.docs.length > 0 && (
-        <section className="space-y-6">
-          <h2 className="text-2xl font-extrabold tracking-tight">
-            {locale === 'es' ? 'Herramientas y habilidades' : 'Tools and skills'}
-          </h2>
+      {/* ── Trayectoria ─────────────────────────────────────────────────── */}
+      {experiencia.docs.length > 0 && (
+        <SeccionDividida
+          eyebrow={locale === 'es' ? 'Trayectoria' : 'Career'}
+          titulo={locale === 'es' ? 'Dónde he trabajado' : 'Where I have worked'}
+        >
+          <div className="space-y-px">
+            {experiencia.docs.map((puesto, i) => (
+              <Reveal key={puesto.id} retraso={i * 100}>
+                <div className="border-border/60 border-t py-8 first:border-t-0 first:pt-0">
+                  <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+                    <h3 className="text-xl font-semibold">{puesto.rol}</h3>
+                    <span className="text-muted-foreground text-sm">{puesto.fechaTexto}</span>
+                  </div>
 
-          <div className="space-y-5">
-            {Object.entries(skillsPorCategoria).map(([categoria, lista]) => (
-              <div key={categoria} className="space-y-2">
-                <h3 className="text-muted-foreground text-xs font-semibold tracking-wider uppercase">
+                  <p className="text-primary mt-1 text-sm font-medium">
+                    {puesto.empresa}
+                    {puesto.ubicacion && (
+                      <span className="text-muted-foreground"> · {puesto.ubicacion}</span>
+                    )}
+                  </p>
+
+                  <p className="text-muted-foreground mt-4 leading-relaxed">
+                    {puesto.descripcion}
+                  </p>
+
+                  {puesto.logros && puesto.logros.length > 0 && (
+                    <ul className="text-muted-foreground mt-4 space-y-2 text-sm">
+                      {puesto.logros.map((logro, j) => (
+                        <li key={logro.id ?? j} className="flex gap-3">
+                          <span className="bg-accent mt-2 block size-1 shrink-0 rounded-full" />
+                          {logro.texto}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              </Reveal>
+            ))}
+          </div>
+        </SeccionDividida>
+      )}
+
+      {/* ── Skills ──────────────────────────────────────────────────────── */}
+      {skills.docs.length > 0 && (
+        <SeccionDividida
+          eyebrow="Skills"
+          titulo={locale === 'es' ? 'Cómo trabajo' : 'How I work'}
+        >
+          <div className="space-y-10">
+            {Object.entries(skillsPorCategoria).map(([categoria, lista], i) => (
+              <Reveal key={categoria} retraso={i * 100}>
+                <h3 className="text-muted-foreground mb-4 text-xs font-semibold tracking-[0.2em] uppercase">
                   {ETIQUETAS_CATEGORIA_SKILL[categoria]?.[locale] ?? categoria}
                 </h3>
                 <div className="flex flex-wrap gap-2">
                   {lista.map((skill) => (
-                    <span
-                      key={skill.id}
-                      className="border-border bg-card rounded-full border px-4 py-1.5 text-sm"
-                    >
-                      <span className="font-medium">{skill.nombre}</span>
+                    <span key={skill.id} className="chip">
+                      <span className="text-foreground font-medium">{skill.nombre}</span>
                       {skill.nivel && (
-                        <span className="text-muted-foreground"> · {skill.nivel}</span>
+                        <span className="text-muted-foreground ml-2 text-xs">{skill.nivel}</span>
                       )}
                     </span>
                   ))}
                 </div>
-              </div>
+              </Reveal>
             ))}
           </div>
-        </section>
+        </SeccionDividida>
       )}
 
-      {/* Formación */}
+      {/* ── Formación ───────────────────────────────────────────────────── */}
       {formacion.docs.length > 0 && (
-        <section className="space-y-6">
-          <h2 className="text-2xl font-extrabold tracking-tight">
-            {locale === 'es' ? 'Educación y certificaciones' : 'Education and certifications'}
-          </h2>
-
-          <div className="grid gap-4 sm:grid-cols-2">
-            {formacion.docs.map((item) => (
-              <div key={item.id} className="border-border bg-card rounded-2xl border p-5">
-                <h3 className="text-sm font-semibold">{item.titulo}</h3>
-                <p className="text-muted-foreground mt-1 text-sm">
-                  {item.institucion}
-                  {item.ubicacion && ` · ${item.ubicacion}`}
-                </p>
-                <span className="text-primary mt-2 inline-block text-sm font-medium">
-                  {item.anio}
-                </span>
-              </div>
+        <SeccionDividida
+          eyebrow={locale === 'es' ? 'Formación' : 'Education'}
+          titulo={locale === 'es' ? 'Dónde aprendí' : 'Where I learned'}
+        >
+          <div className="grid gap-px sm:grid-cols-2">
+            {formacion.docs.map((item, i) => (
+              <Reveal key={item.id} retraso={i * 80}>
+                <div className="border-border/60 h-full border-t py-6 sm:px-6 sm:first:pl-0">
+                  <h3 className="font-semibold">{item.titulo}</h3>
+                  <p className="text-muted-foreground mt-1 text-sm">
+                    {item.institucion}
+                    {item.ubicacion && ` · ${item.ubicacion}`}
+                  </p>
+                  <span className="text-accent mt-3 inline-block text-sm font-medium">
+                    {item.anio}
+                  </span>
+                </div>
+              </Reveal>
             ))}
           </div>
-        </section>
+        </SeccionDividida>
       )}
-    </div>
+    </>
   )
 }
