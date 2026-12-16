@@ -69,7 +69,7 @@ export function NavFlotante({
         >
           <Link
             href="/"
-            className="flex shrink-0 items-center gap-2 rounded-full px-3 py-1.5 text-sm font-bold tracking-tight"
+            className="shrink-0 rounded-full px-3 py-1.5 text-sm font-bold tracking-tight whitespace-nowrap"
           >
             {nombreSitio}
             <span className="text-accent">.</span>
